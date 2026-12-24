@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <title>Flash Deal — Admin &amp; Cart Console</title>
+ <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+ <header class="topbar">
+    <div class="brand">
+      <span class="logo">⚡</span>
+      <div>
+        <h1>Flash Deal Console</h1>
+        <p class="subtitle">Manage products, reservations &amp; checkout</p>
+      </div>
+    </div>
+    <div class="user-block">
+      <label for="userIdInput">User&nbsp;ID (ObjectId)</label>
+      <div class="user-row">
+        <input id="userIdInput" type="text" spellcheck="false" />
+        <button id="regenerateUser" class="btn ghost" title="Generate a new user id">↻</button>
+      </div>
+      <span id="userIdHint" class="hint"></span>
+    </div>
+ </header>
+
+ <main class="layout">
+    <!-- ============ LEFT: PRODUCT SYSTEM ============ -->
+    <section class="panel">
+      <h2>Products</h2>
+
+      <form id="createProductForm" class="card">
+        <h3>Create Product <span class="route">POST /products</span></h3>
+        <div class="grid-2">
+          <div class="field">
+            <label for="pName">Name</label>
+            <input id="pName" type="text" placeholder="iPhone 15" required minlength="2" maxlength="100" />
+          </div>
+          <div class="field">
+            <label for="pStock">Total stock</label>
+            <input id="pStock" type="number" min="1" step="1" value="10" required />
+          </div>
+        </div>
+        <button type="submit" class="btn primary">Create product</button>
+      </form>
+
+      <form id="statusForm" class="card">
+        <h3>Product Status <span class="route">GET /products/:id</span></h3>
+        <div class="field">
+          <label for="statusId">Product ID</label>
+          <input id="statusId" type="text" spellcheck="false" placeholder="24-char hex ObjectId" />
+        </div>
+        <button type="submit" class="btn">Fetch status</button>
+      </form>
+
+      <div class="card">
+        <h3>Known Products <span class="route">local</span></h3>
+        <p id="productsEmpty" class="muted">Create a product or fetch a status to list it here.</p>
+        <div id="productList" class="product-list"></div>
+      </div>
+    </section>
+
+    <!-- ============ MIDDLE: CART SYSTEM ============ -->
+    <section class="panel">
+      <h2>Cart / Reservations</h2>
+
+      <div class="card">
+        <h3>Your Cart <span class="route">local</span></h3>
+        <p id="cartEmpty" class="muted">Cart is empty. Add products below.</p>
+        <div id="cartList" class="cart-list"></div>
+      </div>
+
+      <form id="addToCartForm" class="card">
+        <h3>Add to Cart <span class="route">local</span></h3>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cartProductId">Product ID</label>
+            <input id="cartProductId" type="text" spellcheck="false" placeholder="24-char hex ObjectId" required />
+          </div>
+          <div class="field">
+            <label for="cartQty">Quantity</label>
+            <input id="cartQty" type="number" min="1" step="1" value="1" required />
+          </div>
+        </div>
+        <button type="submit" class="btn">Add to cart</button>
+      </form>
+
+      <div class="card">
+        <h3>Cart Actions</h3>
+        <div class="action-row">
+          <button id="reserveBtn" class="btn primary">Reserve <span class="route">POST /cart/reserve</span></button>
+          <button id="cancelBtn" class="btn danger">Cancel <span class="route">POST /cart/cancel</span></button>
+          <button id="checkoutBtn" class="btn success">Checkout <span class="route">POST /cart/checkout</span></button>
+        </div>
+        <p class="muted small">Reserve locks stock in Redis for <strong id="ttlLabel">--</strong>s. Checkout finalises the purchase in MongoDB. Cancel releases the reservation.</p>
+      </div>
+
+      <div class="card health">
+        <h3>Server <span class="route">GET /</span></h3>
+        <button id="pingBtn" class="btn ghost">Ping server</button>
+        <span id="pingResult" class="muted"></span>
+      </div>
+    </section>
+
+    <!-- ============ RIGHT: CONSOLE ============ -->
+    <section class="panel">
+      <h2>API Console</h2>
+      <div class="log-head">
+        <span class="muted small">Live request / response log</span>
+        <button id="clearLog" class="btn ghost small">Clear</button>
+      </div>
+      <div id="log" class="log" aria-live="polite"></div>
+    </section>
+ </main>
+
+ <div id="toast" class="toast" role="status"></div>
+
+ <script src="app.js"></script>
+</body>
+</html>
